@@ -1,17 +1,20 @@
 import json,os,re
-M=dict(zip('hap sad tir anx ang exc lon bor'.split(),'yay hug nap safe vent hype alone game'.split()))
-W=re.compile(r'\w+').findall
-I,O=[os.getenv('MAKEFUN_'+x+'_DIR','/'+x.lower())for x in['INPUT','OUTPUT']]
+F=re.compile(r'\w+').findall
+D=dict(zip('happy sad tired anxious angry excited lonely bored'.split(),'yay hug nap safe vent hype alone game'.split()))
+I,O=(os.getenv('MAKEFUN_'+k+'_DIR','/'+k.lower())for k in('INPUT','OUTPUT'))
 os.makedirs(O,exist_ok=1)
 for f in os.listdir(I):
  if'.in'in f:
-  n,m,h,g=json.load(open(I+'/'+f)).values()
-  w={y.lower()for y in W(g)if y[2:]}
-  v=sorted({y for y in W(g)if y[0].isupper()})
+  c=json.load(open(I+'/'+f))
+  g=c['message']
+  w={t.lower()for t in F(g)if t[2:]}
+  v=sorted({t for t in F(g)if t[0].isupper()})
   r=[]
-  for x in h:
+  for x in c['history']:
    if x[0]=='u':
-    t=W(x[6:])
-    if set(map(str.lower,t))&w:r+=[y for y in t if y[0].isupper()and y not in r]
-  s=' '.join(['oh',n,M[m[:3]],'again.']+r)
+    t=F(x[6:])
+    if {y.lower()for y in t}&w:
+     for y in t:
+      if y[0].isupper()and y not in r:r.append(y)
+  s=' '.join(['oh',c['name'],D[c['mood']],'again.']+r)
   open(O+'/'+f[:-3]+'.out','w').write(json.dumps({'reply':s,'remember':v})+'\n')
